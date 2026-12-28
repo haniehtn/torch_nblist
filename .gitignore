@@ -1,0 +1,14 @@
+# build products
+build/
+dist/
+*.egg-info/
+*.so
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# local environment
+.venv/
+
+# benchmark control file
+benchmarks/results/STOP
