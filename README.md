@@ -31,6 +31,25 @@ that on the device where the positions already are:
 NVIDIA H100 and AMD EPYC 7H12 (32 threads), float32, an fcc crystal with 42 neighbors per atom;
 numbers and protocol under [Performance](#performance).
 
+Time to build the full list on the GPU, in ms (fastest repeat):
+
+| Atoms | torch_nblist | NVIDIA ALCHEMI, pair list | NVIDIA ALCHEMI, neighbor matrix | vesin (CUDA) |
+|---:|---:|---:|---:|---:|
+| 10,976 | 0.23 | 2.64 | 2.28 | 0.71 |
+| 1,000,188 | 5.60 | 11.6 | 7.26 | 13.5 |
+| 3,014,284 | 17.0 | 29.5 | 17.3 | 39.8 |
+| 10,061,824 | 54.9 | 128 | 89.0 | 129 |
+
+- **At 10⁶ atoms** a list takes 5.6 ms: 2.1× faster than the pair list of NVIDIA ALCHEMI
+  Toolkit-Ops and 2.4× faster than vesin on the GPU.
+- **The toolkit's neighbor matrix is closer.** It is a fixed-width table, a cheaper output than
+  a pair list. It is 1.3× slower at 10⁶ atoms and level at 3·10⁶ atoms (17.3 ms against
+  17.0 ms).
+- **10⁷ atoms**, 4.2·10⁸ pairs, take 55 ms.
+- **What the numbers cover.** One GPU model and one system. The libraries were called through
+  their documented entry points with default settings, and no contender reused state between
+  calls.
+
 ## What it returns
 
 `neighbor_list(positions, cutoff, *, cell=None, pbc=False, half=False)` returns a named tuple:
